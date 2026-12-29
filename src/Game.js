@@ -7,6 +7,7 @@ import { InputController } from './input/InputController.js';
 import { BoilSystem } from './mechanics/BoilSystem.js';
 import { SporeHazardSystem } from './hazards/SporeHazardSystem.js';
 import { CollisionSystem } from './physics/CollisionSystem.js';
+import { LevelManager } from './levels/LevelManager.js';
 
 /**
  * Top-level game coordinator.
@@ -25,12 +26,20 @@ export class Game {
     this.boilSystem = new BoilSystem(config);
     this.hazardSystem = new SporeHazardSystem(config);
     this.collisionSystem = new CollisionSystem(config);
+    this.levelManager = new LevelManager(
+      config,
+      this.network,
+      this.boilSystem,
+      this.hazardSystem,
+      this.collisionSystem
+    );
     this.input = new InputController(
       canvas,
       this.network,
       config,
       this.boilSystem,
-      this.hazardSystem
+      this.hazardSystem,
+      () => this.levelManager.restart()
     );
     this.loop = new GameLoop({
       maxDeltaSeconds: config.loop.maxDeltaSeconds,
@@ -59,10 +68,13 @@ export class Game {
   update(dt) {
     this.input.update(dt);
     this.boilSystem.update(dt);
-    this.hazardSystem.update(dt);
+    if (this.levelManager.isHazardActiveWindow()) {
+      this.hazardSystem.update(dt);
+    }
     this.environment.update(dt);
     this.network.update(dt);
     this.collisionSystem.update(dt, this.network, this.hazardSystem);
+    this.levelManager.update(dt);
   }
 
   /**
@@ -76,7 +88,8 @@ export class Game {
       this.network,
       this.boilSystem,
       this.hazardSystem,
-      this.collisionSystem
+      this.collisionSystem,
+      this.levelManager
     );
   }
 }

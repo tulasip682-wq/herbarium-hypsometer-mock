@@ -9,12 +9,13 @@ export class InputController {
    * @param {import('../mechanics/BoilSystem.js').BoilSystem | null} [boilSystem=null]
    * @param {import('../hazards/SporeHazardSystem.js').SporeHazardSystem | null} [hazardSystem=null]
    */
-  constructor(canvas, network, config, boilSystem = null, hazardSystem = null) {
+  constructor(canvas, network, config, boilSystem = null, hazardSystem = null, onRestart = null) {
     this.canvas = canvas;
     this.network = network;
     this.config = config;
     this.boilSystem = boilSystem;
     this.hazardSystem = hazardSystem;
+    this.onRestart = onRestart;
 
     this._keysDown = new Set();
     this._draggingNodeId = null;
@@ -81,6 +82,10 @@ export class InputController {
     } else if (key === 'ArrowRight' || key === 'd' || key === 'D' || key === 'Tab') {
       if (!this._keysDown.has(key)) {
         this.network.selectAdjacentNode(1);
+      }
+    } else if (key === 'r' || key === 'R') {
+      if (!this._keysDown.has(key)) {
+        this.onRestart?.();
       }
     } else if (key === 'Escape') {
       this._draggingNodeId = null;

@@ -91,7 +91,8 @@ export class Renderer {
     network = null,
     boilSystem = null,
     hazardSystem = null,
-    collisionSystem = null
+    collisionSystem = null,
+    levelManager = null
   ) {
     this.clear();
     if (environment) {
@@ -110,6 +111,9 @@ export class Renderer {
     }
     if (collisionSystem) {
       collisionSystem.render(this.ctx, this.logicalWidth, this.logicalHeight);
+    }
+    if (levelManager) {
+      levelManager.render(this.ctx, this.logicalWidth, this.logicalHeight);
     }
   }
 }
