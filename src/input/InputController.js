@@ -9,13 +9,22 @@ export class InputController {
    * @param {import('../mechanics/BoilSystem.js').BoilSystem | null} [boilSystem=null]
    * @param {import('../hazards/SporeHazardSystem.js').SporeHazardSystem | null} [hazardSystem=null]
    */
-  constructor(canvas, network, config, boilSystem = null, hazardSystem = null, onRestart = null) {
+  constructor(
+    canvas,
+    network,
+    config,
+    boilSystem = null,
+    hazardSystem = null,
+    onRestart = null,
+    onNextLevel = null
+  ) {
     this.canvas = canvas;
     this.network = network;
     this.config = config;
     this.boilSystem = boilSystem;
     this.hazardSystem = hazardSystem;
     this.onRestart = onRestart;
+    this.onNextLevel = onNextLevel;
 
     this._keysDown = new Set();
     this._draggingNodeId = null;
@@ -86,6 +95,10 @@ export class InputController {
     } else if (key === 'r' || key === 'R') {
       if (!this._keysDown.has(key)) {
         this.onRestart?.();
+      }
+    } else if (key === 'n' || key === 'N') {
+      if (!this._keysDown.has(key)) {
+        this.onNextLevel?.();
       }
     } else if (key === 'Escape') {
       this._draggingNodeId = null;
