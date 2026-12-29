@@ -48,11 +48,35 @@ export class HypsometerNetwork {
   }
 
   /**
+   * Validate that no identically charged node already occupies the same rail.
+   * @param {number} shaftIndex
+   * @param {number} charge
+   * @param {string | null} [excludeNodeId=null]
+   * @returns {boolean}
+   */
+  canOccupyRail(shaftIndex, charge, excludeNodeId = null) {
+    const eps = this.config.hypsometer.chargeEpsilon;
+    return !this.nodes.some(
+      (n) =>
+        n.id !== excludeNodeId &&
+        n.shaftIndex === shaftIndex &&
+        Math.abs(n.charge - charge) <= eps
+    );
+  }
+
+  /**
    * Create and register a new BotanicalNode with a unique ID.
    * @param {Omit<ConstructorParameters<typeof BotanicalNode>[0], 'id' | 'config'>} options
    * @returns {BotanicalNode}
    */
   addNode(options) {
+    const charge = options.charge ?? 0;
+    if (!this.canOccupyRail(options.shaftIndex, charge)) {
+      throw new Error(
+        `Rail ${options.shaftIndex} already contains a node with identical charge (${charge}).`
+      );
+    }
+
     const id = `node-${this._nextId++}`;
     const node = new BotanicalNode({
       ...options,
@@ -132,6 +156,47 @@ export class HypsometerNetwork {
   }
 
   /**
+   * Convert a logical Y coordinate on a rail to elevation in meters.
+   * @param {number} y
+   * @returns {number}
+   */
+  getElevationMeters(y) {
+    const { height } = this.config.canvas;
+    const minY = height * this.config.controls.railMinYRatio;
+    const maxY = height * this.config.controls.railMaxYRatio;
+    const clamped = Math.max(minY, Math.min(maxY, y));
+    const normalized = (maxY - clamped) / Math.max(1, maxY - minY);
+    return normalized * this.config.hypsometer.maxElevationMeters;
+  }
+
+  /**
+   * Compute pairwise connectivity, alignment, and elevation steps across adjacent shafts.
+   * @returns {{ connections: Array<{ from: BotanicalNode, to: BotanicalNode, aligned: boolean, deltaElevation: number }>, alignedCount: number }}
+   */
+  computeMeasurements() {
+    const ordered = [...this.nodes].sort((a, b) => a.shaftIndex - b.shaftIndex);
+    const tolerance = this.config.hypsometer.alignmentTolerancePx;
+    const connections = [];
+    let alignedCount = 0;
+
+    for (let i = 0; i < ordered.length - 1; i += 1) {
+      const from = ordered[i];
+      const to = ordered[i + 1];
+      if (to.shaftIndex === from.shaftIndex) continue;
+
+      const aligned = Math.abs(from.y - to.y) <= tolerance;
+      if (aligned) alignedCount += 1;
+
+      const deltaElevation = Math.abs(
+        this.getElevationMeters(to.y) - this.getElevationMeters(from.y)
+      );
+      connections.push({ from, to, aligned, deltaElevation });
+    }
+
+    return { connections, alignedCount };
+  }
+
+  /**
    * @param {number} dt
    */
   update(dt) {
@@ -144,8 +209,42 @@ export class HypsometerNetwork {
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
+    const { connections } = this.computeMeasurements();
+    this._renderConnections(ctx, connections);
     for (const node of this.nodes) {
       node.render(ctx);
     }
+  }
+
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {Array<{ from: BotanicalNode, to: BotanicalNode, aligned: boolean, deltaElevation: number }>} connections
+   */
+  _renderConnections(ctx, connections) {
+    const { connectionColor, alignedColor } = this.config.hypsometer;
+    ctx.save();
+    ctx.font = '10px Consolas, "Courier New", monospace';
+    ctx.textAlign = 'center';
+
+    for (const conn of connections) {
+      ctx.strokeStyle = conn.aligned ? alignedColor : connectionColor;
+      ctx.lineWidth = conn.aligned ? 2.5 : 1.25;
+      ctx.setLineDash(conn.aligned ? [] : [5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(conn.from.x, conn.from.y);
+      ctx.lineTo(conn.to.x, conn.to.y);
+      ctx.stroke();
+
+      const midX = (conn.from.x + conn.to.x) / 2;
+      const midY = (conn.from.y + conn.to.y) / 2 - 6;
+      ctx.setLineDash([]);
+      ctx.fillStyle = conn.aligned ? alignedColor : this.config.palette.textMuted;
+      ctx.fillText(
+        `${conn.aligned ? 'ALIGNED ' : ''}${conn.deltaElevation.toFixed(1)}m`,
+        midX,
+        midY
+      );
+    }
+    ctx.restore();
   }
 }

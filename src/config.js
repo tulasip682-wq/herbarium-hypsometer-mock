@@ -3,7 +3,7 @@
  */
 export const CONFIG = Object.freeze({
   title: 'G0540; HERBARIUM HYPsometer',
-  phase: 'Phase 4',
+  phase: 'Phase 5',
   canvas: {
     width: 960,
     height: 540,
@@ -56,6 +56,14 @@ export const CONFIG = Object.freeze({
     railMaxYRatio: 0.74,
     keyboardSpeed: 220,
     smoothing: 14,
+  },
+  hypsometer: {
+    alignmentTolerancePx: 14,
+    chargeEpsilon: 0.05,
+    maxElevationMeters: 120,
+    connectionColor: 'rgba(158, 176, 162, 0.35)',
+    alignedColor: '#7fb069',
+    conflictColor: '#d96b6b',
   },
   debug: {
     showHud: true,
