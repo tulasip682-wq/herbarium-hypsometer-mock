@@ -17,7 +17,7 @@ export class LevelManager {
     this.hazardSystem = hazardSystem;
     this.collisionSystem = collisionSystem;
 
-    /** @type {1|2|3} */
+    /** @type {1|2|3|4} */
     this.currentLevel = 1;
     /** @type {'playing'|'won'|'lost'} */
     this.status = 'playing';
@@ -28,16 +28,18 @@ export class LevelManager {
   }
 
   getActiveLevelConfig() {
+    if (this.currentLevel === 4) return this.config.level4;
     if (this.currentLevel === 3) return this.config.level3;
     if (this.currentLevel === 2) return this.config.level2;
     return this.config.level1;
   }
 
   /**
-   * @param {1|2|3} levelNumber
+   * @param {1|2|3|4} levelNumber
    */
   loadLevel(levelNumber) {
-    this.currentLevel = levelNumber === 3 ? 3 : levelNumber === 2 ? 2 : 1;
+    this.currentLevel =
+      levelNumber === 4 ? 4 : levelNumber === 3 ? 3 : levelNumber === 2 ? 2 : 1;
     this.restart();
   }
 
@@ -45,6 +47,7 @@ export class LevelManager {
     if (this.status !== 'won') return;
     if (this.currentLevel === 1) this.loadLevel(2);
     else if (this.currentLevel === 2) this.loadLevel(3);
+    else if (this.currentLevel === 3) this.loadLevel(4);
   }
 
   restart() {
@@ -59,8 +62,8 @@ export class LevelManager {
     this.network.selectedNodeId = null;
     this.network._seedInitialNodes();
 
-    if (this.currentLevel === 2) {
-      // Split-rail arrangement: two distinct measurement lanes with non-identical charges
+    if (this.currentLevel === 2 || this.currentLevel === 4) {
+      // Split-rail / multi-shaft arrangement with non-identical charges
       const { width, height } = this.config.canvas;
       const marginX = width * 0.14;
       const span = width - marginX * 2;
@@ -83,6 +86,29 @@ export class LevelManager {
       });
     }
 
+    if (this.currentLevel === 4) {
+      const { width, height } = this.config.canvas;
+      const marginX = width * 0.14;
+      const span = width - marginX * 2;
+      const step = span / Math.max(1, this.config.environment.shaftCount - 1);
+      this.network.addNode({
+        shaftIndex: 1,
+        x: Math.round(marginX + step),
+        y: Math.round(height * 0.66),
+        charge: 0.5,
+        state: 'active',
+        label: 'N-07',
+      });
+      this.network.addNode({
+        shaftIndex: 3,
+        x: Math.round(marginX + 3 * step),
+        y: Math.round(height * 0.24),
+        charge: 0.3,
+        state: 'active',
+        label: 'N-08',
+      });
+    }
+
     this.boilSystem.pressure = this.config.boil.initialPressure;
     this.boilSystem.isBoiling = false;
     this.boilSystem.cycleCount = 0;
@@ -90,7 +116,7 @@ export class LevelManager {
     this.hazardSystem.elapsed = 0;
     this.hazardSystem.phase = 'calm';
     this.hazardSystem.targetShaftIndex = 0;
-    this.hazardSystem.dualShaftMode = this.currentLevel === 3;
+    this.hazardSystem.dualShaftMode = this.currentLevel === 3 || this.currentLevel === 4;
 
     this.collisionSystem.feedbackTimer = 0;
     this.collisionSystem.lastFeedback = '';
@@ -185,7 +211,7 @@ export class LevelManager {
       ctx.font = '11px Consolas, "Courier New", monospace';
       ctx.fillStyle = this.config.palette.textPrimary;
       const hint =
-        this.status === 'won' && this.currentLevel < 3
+        this.status === 'won' && this.currentLevel < 4
           ? `Press N for Level ${this.currentLevel + 1} | R to Restart`
           : `Press R to restart Level ${this.currentLevel}`;
       ctx.fillText(hint, width / 2, y + 54);

@@ -3,7 +3,7 @@
  */
 export const CONFIG = Object.freeze({
   title: 'G0540; HERBARIUM HYPsometer',
-  phase: 'Phase 11',
+  phase: 'Phase 12',
   canvas: {
     width: 960,
     height: 540,
@@ -110,6 +110,13 @@ export const CONFIG = Object.freeze({
     requiredAlignments: 3,
     introGraceSeconds: 1.5,
     maxContaminationSeconds: 2.0,
+    dualShaftHazard: true,
+  },
+  level4: {
+    name: 'Level 4: Grand Herbarium Tower',
+    requiredAlignments: 4,
+    introGraceSeconds: 1.0,
+    maxContaminationSeconds: 1.5,
     dualShaftHazard: true,
   },
   debug: {
