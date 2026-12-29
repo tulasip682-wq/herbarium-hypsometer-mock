@@ -114,7 +114,7 @@ export const CONFIG = Object.freeze({
   },
   level4: {
     name: 'Level 4: Grand Herbarium Tower',
-    requiredAlignments: 4,
+    requiredAlignments: 3,
     introGraceSeconds: 1.0,
     maxContaminationSeconds: 1.5,
     dualShaftHazard: true,
