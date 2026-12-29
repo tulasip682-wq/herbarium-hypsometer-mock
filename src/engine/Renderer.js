@@ -15,25 +15,31 @@ export class Renderer {
     this.canvas = canvas;
     this.ctx = ctx;
     this.config = config;
+    this.logicalWidth = config.canvas.width;
+    this.logicalHeight = config.canvas.height;
 
-    this.resize(config.canvas.width, config.canvas.height);
+    this.resize(this.logicalWidth, this.logicalHeight);
   }
 
   resize(width, height) {
-    this.canvas.width = width;
-    this.canvas.height = height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.logicalWidth = width;
+    this.logicalHeight = height;
+    this.canvas.width = Math.round(width * dpr);
+    this.canvas.height = Math.round(height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   clear() {
-    const { width, height } = this.canvas;
     this.ctx.fillStyle = this.config.palette.background;
-    this.ctx.fillRect(0, 0, width, height);
+    this.ctx.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
   }
 
   drawGrid() {
     if (!this.config.debug.showGrid) return;
 
-    const { width, height } = this.canvas;
+    const width = this.logicalWidth;
+    const height = this.logicalHeight;
     const step = this.config.debug.gridSize;
     const ctx = this.ctx;
 
@@ -70,7 +76,7 @@ export class Renderer {
     ctx.font = '12px Consolas, "Courier New", monospace';
     ctx.fillStyle = this.config.palette.textMuted;
     ctx.fillText(
-      `${this.config.title} | ${this.config.phase} | ${this.canvas.width}x${this.canvas.height}`,
+      `${this.config.title} | ${this.config.phase} | ${this.logicalWidth}x${this.logicalHeight}`,
       16,
       24
     );
@@ -79,8 +85,11 @@ export class Renderer {
     ctx.restore();
   }
 
-  render(stats) {
+  render(stats, environment = null) {
     this.clear();
+    if (environment) {
+      environment.render(this.ctx, this.logicalWidth, this.logicalHeight);
+    }
     this.drawGrid();
     this.drawHud(stats);
   }
