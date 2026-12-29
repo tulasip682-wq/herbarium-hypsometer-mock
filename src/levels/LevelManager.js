@@ -17,12 +17,32 @@ export class LevelManager {
     this.hazardSystem = hazardSystem;
     this.collisionSystem = collisionSystem;
 
+    /** @type {1|2} */
+    this.currentLevel = 1;
     /** @type {'playing'|'won'|'lost'} */
     this.status = 'playing';
     this.elapsed = 0;
     this.contaminationExposure = 0;
     this.measurementsCompleted = 0;
     this.exitUnlocked = false;
+  }
+
+  getActiveLevelConfig() {
+    return this.currentLevel === 2 ? this.config.level2 : this.config.level1;
+  }
+
+  /**
+   * @param {1|2} levelNumber
+   */
+  loadLevel(levelNumber) {
+    this.currentLevel = levelNumber === 2 ? 2 : 1;
+    this.restart();
+  }
+
+  advanceToNextLevel() {
+    if (this.currentLevel === 1 && this.status === 'won') {
+      this.loadLevel(2);
+    }
   }
 
   restart() {
@@ -36,6 +56,30 @@ export class LevelManager {
     this.network._nextId = 1;
     this.network.selectedNodeId = null;
     this.network._seedInitialNodes();
+
+    if (this.currentLevel === 2) {
+      // Split-rail arrangement: two distinct measurement lanes with non-identical charges
+      const { width, height } = this.config.canvas;
+      const marginX = width * 0.14;
+      const span = width - marginX * 2;
+      const step = span / Math.max(1, this.config.environment.shaftCount - 1);
+      this.network.addNode({
+        shaftIndex: 0,
+        x: Math.round(marginX),
+        y: Math.round(height * 0.28),
+        charge: 0.4,
+        state: 'active',
+        label: 'N-05',
+      });
+      this.network.addNode({
+        shaftIndex: 2,
+        x: Math.round(marginX + 2 * step),
+        y: Math.round(height * 0.34),
+        charge: 0.9,
+        state: 'active',
+        label: 'N-06',
+      });
+    }
 
     this.boilSystem.pressure = this.config.boil.initialPressure;
     this.boilSystem.isBoiling = false;
@@ -55,7 +99,7 @@ export class LevelManager {
    * @returns {boolean}
    */
   isHazardActiveWindow() {
-    return this.elapsed >= this.config.level1.introGraceSeconds;
+    return this.elapsed >= this.getActiveLevelConfig().introGraceSeconds;
   }
 
   /**
@@ -65,11 +109,12 @@ export class LevelManager {
     if (this.status !== 'playing') return;
 
     this.elapsed += dt;
+    const lvlCfg = this.getActiveLevelConfig();
 
     const { alignedCount } = this.network.computeMeasurements();
     this.measurementsCompleted = alignedCount;
 
-    if (alignedCount >= this.config.level1.requiredAlignments) {
+    if (alignedCount >= lvlCfg.requiredAlignments) {
       this.exitUnlocked = true;
       this.status = 'won';
       return;
@@ -77,7 +122,7 @@ export class LevelManager {
 
     if (this.collisionSystem.contaminatedNodeIds.size > 0) {
       this.contaminationExposure += dt;
-      if (this.contaminationExposure >= this.config.level1.maxContaminationSeconds) {
+      if (this.contaminationExposure >= lvlCfg.maxContaminationSeconds) {
         this.status = 'lost';
       }
     } else {
@@ -91,11 +136,12 @@ export class LevelManager {
    * @param {number} height
    */
   render(ctx, width, height) {
+    const lvlCfg = this.getActiveLevelConfig();
     ctx.save();
     ctx.font = '11px Consolas, "Courier New", monospace';
     ctx.fillStyle = this.config.palette.textPrimary;
     ctx.fillText(
-      `${this.config.level1.name} | Alignments: ${this.measurementsCompleted}/${this.config.level1.requiredAlignments}`,
+      `${lvlCfg.name} | Alignments: ${this.measurementsCompleted}/${lvlCfg.requiredAlignments}`,
       16,
       height - 16
     );
@@ -127,7 +173,7 @@ export class LevelManager {
           : this.config.hypsometer.conflictColor;
       ctx.fillText(
         this.status === 'won'
-          ? 'LEVEL 1 COMPLETE — EXIT UNLOCKED'
+          ? `LEVEL ${this.currentLevel} COMPLETE — EXIT UNLOCKED`
           : 'CONTAMINATION OVERLOAD — LEVEL FAILED',
         width / 2,
         y + 30
@@ -135,7 +181,11 @@ export class LevelManager {
 
       ctx.font = '11px Consolas, "Courier New", monospace';
       ctx.fillStyle = this.config.palette.textPrimary;
-      ctx.fillText('Press R to restart Level 1', width / 2, y + 54);
+      const hint =
+        this.status === 'won' && this.currentLevel === 1
+          ? 'Press N for Level 2 | R to Restart'
+          : `Press R to restart Level ${this.currentLevel}`;
+      ctx.fillText(hint, width / 2, y + 54);
     }
     ctx.restore();
   }
