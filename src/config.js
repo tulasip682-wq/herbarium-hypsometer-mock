@@ -3,7 +3,7 @@
  */
 export const CONFIG = Object.freeze({
   title: 'G0540; HERBARIUM HYPsometer',
-  phase: 'Phase 2',
+  phase: 'Phase 3',
   canvas: {
     width: 960,
     height: 540,
@@ -33,6 +33,17 @@ export const CONFIG = Object.freeze({
       foliageMid: '#264935',
       foliageFront: '#346346',
       dustMote: 'rgba(231, 226, 211, 0.35)',
+    },
+    nodes: {
+      inactiveFill: '#24352c',
+      inactiveStroke: '#5b7365',
+      activeFill: '#2f5e42',
+      activeStroke: '#7fb069',
+      selectedFill: '#3b6b4c',
+      selectedStroke: '#e7d27c',
+      railClamp: '#9c8a58',
+      indicatorBg: 'rgba(13, 24, 20, 0.85)',
+      indicatorBar: '#7fb069',
     },
   },
   environment: {
