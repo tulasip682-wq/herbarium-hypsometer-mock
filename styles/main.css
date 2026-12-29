@@ -1,0 +1,81 @@
+:root {
+  --bg-deep: #0f1713;
+  --bg-panel: #18241d;
+  --border-sage: #31473a;
+  --text-parchment: #e7e2d3;
+  --text-muted: #9eb0a2;
+  --accent-moss: #7fb069;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-parchment);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.app-header,
+.app-footer {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-sage);
+  border-radius: 6px;
+}
+
+.app-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.app-phase {
+  font-size: 0.8rem;
+  color: var(--accent-moss);
+  font-weight: 500;
+}
+
+.canvas-stage {
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background-color: #0b110e;
+  border: 2px solid var(--border-sage);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.app-footer {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
