@@ -17,7 +17,7 @@ export class LevelManager {
     this.hazardSystem = hazardSystem;
     this.collisionSystem = collisionSystem;
 
-    /** @type {1|2} */
+    /** @type {1|2|3} */
     this.currentLevel = 1;
     /** @type {'playing'|'won'|'lost'} */
     this.status = 'playing';
@@ -28,21 +28,23 @@ export class LevelManager {
   }
 
   getActiveLevelConfig() {
-    return this.currentLevel === 2 ? this.config.level2 : this.config.level1;
+    if (this.currentLevel === 3) return this.config.level3;
+    if (this.currentLevel === 2) return this.config.level2;
+    return this.config.level1;
   }
 
   /**
-   * @param {1|2} levelNumber
+   * @param {1|2|3} levelNumber
    */
   loadLevel(levelNumber) {
-    this.currentLevel = levelNumber === 2 ? 2 : 1;
+    this.currentLevel = levelNumber === 3 ? 3 : levelNumber === 2 ? 2 : 1;
     this.restart();
   }
 
   advanceToNextLevel() {
-    if (this.currentLevel === 1 && this.status === 'won') {
-      this.loadLevel(2);
-    }
+    if (this.status !== 'won') return;
+    if (this.currentLevel === 1) this.loadLevel(2);
+    else if (this.currentLevel === 2) this.loadLevel(3);
   }
 
   restart() {
@@ -88,6 +90,7 @@ export class LevelManager {
     this.hazardSystem.elapsed = 0;
     this.hazardSystem.phase = 'calm';
     this.hazardSystem.targetShaftIndex = 0;
+    this.hazardSystem.dualShaftMode = this.currentLevel === 3;
 
     this.collisionSystem.feedbackTimer = 0;
     this.collisionSystem.lastFeedback = '';
@@ -182,8 +185,8 @@ export class LevelManager {
       ctx.font = '11px Consolas, "Courier New", monospace';
       ctx.fillStyle = this.config.palette.textPrimary;
       const hint =
-        this.status === 'won' && this.currentLevel === 1
-          ? 'Press N for Level 2 | R to Restart'
+        this.status === 'won' && this.currentLevel < 3
+          ? `Press N for Level ${this.currentLevel + 1} | R to Restart`
           : `Press R to restart Level ${this.currentLevel}`;
       ctx.fillText(hint, width / 2, y + 54);
     }

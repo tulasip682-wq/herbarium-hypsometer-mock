@@ -10,6 +10,7 @@ export class SporeHazardSystem {
     this.config = config;
     this.elapsed = 0;
     this.targetShaftIndex = 0;
+    this.dualShaftMode = false;
     /** @type {'calm'|'warning'|'active'} */
     this.phase = 'calm';
 
@@ -49,7 +50,13 @@ export class SporeHazardSystem {
    * @returns {boolean}
    */
   isShaftContaminated(shaftIndex) {
-    return this.phase === 'active' && this.targetShaftIndex === shaftIndex;
+    if (this.phase !== 'active') return false;
+    if (shaftIndex === this.targetShaftIndex) return true;
+    if (this.dualShaftMode) {
+      const secondary = (this.targetShaftIndex + 2) % this.config.environment.shaftCount;
+      return shaftIndex === secondary;
+    }
+    return false;
   }
 
   /**
