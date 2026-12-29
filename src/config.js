@@ -3,7 +3,7 @@
  */
 export const CONFIG = Object.freeze({
   title: 'G0540; HERBARIUM HYPsometer',
-  phase: 'Phase 7',
+  phase: 'Phase 8',
   canvas: {
     width: 960,
     height: 540,
@@ -86,6 +86,11 @@ export const CONFIG = Object.freeze({
     warningColor: 'rgba(231, 210, 124, 0.28)',
     sporeColor: 'rgba(196, 108, 132, 0.28)',
     sporeParticleColor: 'rgba(224, 148, 168, 0.65)',
+  },
+  collision: {
+    minNodeSeparationPx: 42,
+    recoveryBouncePx: 6,
+    feedbackDuration: 1.8,
   },
   debug: {
     showHud: true,
