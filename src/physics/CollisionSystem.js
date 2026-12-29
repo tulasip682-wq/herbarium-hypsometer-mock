@@ -72,6 +72,12 @@ export class CollisionSystem {
           const overlap = (minSep - dist) / 2 + this.config.collision.recoveryBouncePx * 0.25;
           upper.y = Math.max(minY, upper.y - overlap);
           lower.y = Math.min(maxY, lower.y + overlap);
+          if (lower.y - upper.y < minSep) {
+            lower.y = Math.min(maxY, upper.y + minSep);
+            if (lower.y - upper.y < minSep) {
+              upper.y = Math.max(minY, lower.y - minSep);
+            }
+          }
           upper.targetY = upper.y;
           lower.targetY = lower.y;
           this._triggerFeedback(
