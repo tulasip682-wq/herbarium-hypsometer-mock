@@ -86,6 +86,52 @@ export class HypsometerNetwork {
   }
 
   /**
+   * @returns {BotanicalNode | undefined}
+   */
+  getSelectedNode() {
+    return this.getNodeById(this.selectedNodeId);
+  }
+
+  /**
+   * @param {number} x
+   * @param {number} y
+   * @returns {BotanicalNode | undefined}
+   */
+  findNodeAt(x, y) {
+    for (let i = this.nodes.length - 1; i >= 0; i -= 1) {
+      if (this.nodes[i].hitTest(x, y)) {
+        return this.nodes[i];
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Navigate between connected measurement rails (-1 = left, +1 = right).
+   * @param {-1 | 1} direction
+   * @returns {BotanicalNode | undefined}
+   */
+  selectAdjacentNode(direction) {
+    if (this.nodes.length === 0) return undefined;
+    const ordered = [...this.nodes].sort((a, b) => a.shaftIndex - b.shaftIndex);
+    const currentIndex = ordered.findIndex((n) => n.id === this.selectedNodeId);
+    const startIndex = currentIndex === -1 ? 0 : currentIndex;
+    const nextIndex = (startIndex + direction + ordered.length) % ordered.length;
+    const nextNode = ordered[nextIndex];
+    this.selectNode(nextNode.id);
+    return nextNode;
+  }
+
+  /**
+   * @param {number} deltaY
+   */
+  moveSelectedBy(deltaY) {
+    const selected = this.getSelectedNode();
+    if (!selected) return;
+    selected.setTargetY(selected.targetY + deltaY);
+  }
+
+  /**
    * @param {number} dt
    */
   update(dt) {

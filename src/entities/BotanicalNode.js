@@ -29,6 +29,7 @@ export class BotanicalNode {
     this.shaftIndex = shaftIndex;
     this.x = x;
     this.y = y;
+    this.targetY = y;
     this.radius = radius;
     this.charge = Math.max(0, Math.min(1, charge));
     this.state = state;
@@ -52,10 +53,37 @@ export class BotanicalNode {
   }
 
   /**
+   * Set clamped target Y along the node's vertical rail.
+   * @param {number} nextY
+   */
+  setTargetY(nextY) {
+    if (!Number.isFinite(nextY)) return;
+    const { height } = this.config.canvas;
+    const minY = height * this.config.controls.railMinYRatio;
+    const maxY = height * this.config.controls.railMaxYRatio;
+    this.targetY = Math.max(minY, Math.min(maxY, nextY));
+  }
+
+  /**
+   * Check whether a logical point falls within the node's hit radius.
+   * @param {number} px
+   * @param {number} py
+   * @returns {boolean}
+   */
+  hitTest(px, py) {
+    const dx = px - this.x;
+    const dy = py - this.y;
+    const hitRadius = this.radius + 6;
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
+  }
+
+  /**
    * @param {number} dt
    */
   update(dt) {
     this._pulseTime += dt;
+    const alpha = Math.min(1, dt * this.config.controls.smoothing);
+    this.y += (this.targetY - this.y) * alpha;
   }
 
   /**

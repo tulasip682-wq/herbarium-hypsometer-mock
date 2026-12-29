@@ -3,7 +3,7 @@
  */
 export const CONFIG = Object.freeze({
   title: 'G0540; HERBARIUM HYPsometer',
-  phase: 'Phase 3',
+  phase: 'Phase 4',
   canvas: {
     width: 960,
     height: 540,
@@ -50,6 +50,12 @@ export const CONFIG = Object.freeze({
     shaftCount: 4,
     dustCount: 28,
     swaySpeed: 0.9,
+  },
+  controls: {
+    railMinYRatio: 0.18,
+    railMaxYRatio: 0.74,
+    keyboardSpeed: 220,
+    smoothing: 14,
   },
   debug: {
     showHud: true,
