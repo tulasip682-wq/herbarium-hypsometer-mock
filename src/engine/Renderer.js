@@ -85,10 +85,13 @@ export class Renderer {
     ctx.restore();
   }
 
-  render(stats, environment = null) {
+  render(stats, environment = null, network = null) {
     this.clear();
     if (environment) {
       environment.render(this.ctx, this.logicalWidth, this.logicalHeight);
+    }
+    if (network) {
+      network.render(this.ctx);
     }
     this.drawGrid();
     this.drawHud(stats);

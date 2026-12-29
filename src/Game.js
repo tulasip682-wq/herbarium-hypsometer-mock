@@ -2,6 +2,7 @@ import { CONFIG } from './config.js';
 import { GameLoop } from './engine/GameLoop.js';
 import { Renderer } from './engine/Renderer.js';
 import { ConservatoryEnvironment } from './environment/ConservatoryEnvironment.js';
+import { HypsometerNetwork } from './entities/HypsometerNetwork.js';
 
 /**
  * Top-level game coordinator.
@@ -16,6 +17,7 @@ export class Game {
     this.canvas = canvas;
     this.renderer = new Renderer(canvas, config);
     this.environment = new ConservatoryEnvironment(config);
+    this.network = new HypsometerNetwork(config);
     this.loop = new GameLoop({
       maxDeltaSeconds: config.loop.maxDeltaSeconds,
       onUpdate: (dt) => this.update(dt),
@@ -37,6 +39,7 @@ export class Game {
    */
   update(dt) {
     this.environment.update(dt);
+    this.network.update(dt);
   }
 
   /**
@@ -44,6 +47,6 @@ export class Game {
    * @param {{ fps: number, elapsed: number }} stats
    */
   render(stats) {
-    this.renderer.render(stats, this.environment);
+    this.renderer.render(stats, this.environment, this.network);
   }
 }
