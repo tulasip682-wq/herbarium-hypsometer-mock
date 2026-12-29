@@ -3,7 +3,7 @@
  */
 export const CONFIG = Object.freeze({
   title: 'G0540; HERBARIUM HYPsometer',
-  phase: 'Phase 13',
+  phase: 'Phase 14',
   canvas: {
     width: 960,
     height: 540,
@@ -122,6 +122,13 @@ export const CONFIG = Object.freeze({
   progression: {
     storageKey: 'herbarium_hypsometer_progress_v1',
     totalLevels: 4,
+  },
+  scoring: {
+    baseLevelScore: 500,
+    alignmentBonus: 250,
+    cleanRunBonus: 300,
+    boilCyclePenalty: 40,
+    timePenaltyPerSecond: 5,
   },
   debug: {
     showHud: true,

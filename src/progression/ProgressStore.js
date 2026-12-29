@@ -16,6 +16,10 @@ export class ProgressStore {
     this.unlockedLevel = 1;
     /** @type {Set<number>} */
     this.completedLevels = new Set();
+    /** @type {Record<number, number>} */
+    this.bestScores = {};
+    /** @type {Set<string>} */
+    this.achievements = new Set();
 
     this.load();
   }
@@ -36,6 +40,14 @@ export class ProgressStore {
           )
         );
       }
+      if (parsed.bestScores && typeof parsed.bestScores === 'object') {
+        this.bestScores = { ...parsed.bestScores };
+      }
+      if (Array.isArray(parsed.achievements)) {
+        this.achievements = new Set(
+          parsed.achievements.filter((a) => typeof a === 'string')
+        );
+      }
     } catch {
       // Ignore malformed storage data and keep defaults
     }
@@ -49,6 +61,8 @@ export class ProgressStore {
         JSON.stringify({
           unlockedLevel: this.unlockedLevel,
           completedLevels: [...this.completedLevels].sort((a, b) => a - b),
+          bestScores: this.bestScores,
+          achievements: [...this.achievements].sort(),
         })
       );
     } catch {
@@ -74,10 +88,18 @@ export class ProgressStore {
 
   /**
    * @param {number} levelNumber
+   * @param {number} [score=0]
+   * @param {string[]} [achievements=[]]
    */
-  markCompleted(levelNumber) {
+  markCompleted(levelNumber, score = 0, achievements = []) {
     if (levelNumber < 1 || levelNumber > this.totalLevels) return;
     this.completedLevels.add(levelNumber);
+    if (score > (this.bestScores[levelNumber] ?? 0)) {
+      this.bestScores[levelNumber] = score;
+    }
+    for (const ach of achievements) {
+      this.achievements.add(ach);
+    }
     if (levelNumber >= this.unlockedLevel && levelNumber < this.totalLevels) {
       this.unlockedLevel = levelNumber + 1;
     }

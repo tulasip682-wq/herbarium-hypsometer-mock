@@ -1,4 +1,5 @@
 import { ProgressStore } from '../progression/ProgressStore.js';
+import { ScoreSystem } from '../progression/ScoreSystem.js';
 
 /**
  * Manages Levels 1-4, tracking objectives, grace periods,
@@ -28,6 +29,9 @@ export class LevelManager {
     this.progress =
       progressStore ??
       new ProgressStore(config.progression.storageKey, config.progression.totalLevels);
+    this.scoreSystem = new ScoreSystem(config);
+    /** @type {{ score: number, rating: string, achievements: string[] } | null} */
+    this.lastResult = null;
 
     /** @type {1|2|3|4} */
     this.currentLevel = 1;
@@ -37,6 +41,7 @@ export class LevelManager {
     this.contaminationExposure = 0;
     this.measurementsCompleted = 0;
     this.exitUnlocked = false;
+    this.lastResult = null;
   }
 
   getActiveLevelConfig() {
@@ -73,6 +78,7 @@ export class LevelManager {
     this.contaminationExposure = 0;
     this.measurementsCompleted = 0;
     this.exitUnlocked = false;
+    this.lastResult = null;
 
     this.network.nodes = [];
     this.network._nextId = 1;
@@ -163,7 +169,18 @@ export class LevelManager {
     if (alignedCount >= lvlCfg.requiredAlignments) {
       this.exitUnlocked = true;
       this.status = 'won';
-      this.progress.markCompleted(this.currentLevel);
+      this.lastResult = this.scoreSystem.evaluate({
+        levelNumber: this.currentLevel,
+        alignments: alignedCount,
+        elapsedSeconds: this.elapsed,
+        boilCycles: this.boilSystem.cycleCount,
+        contaminationExposure: this.contaminationExposure,
+      });
+      this.progress.markCompleted(
+        this.currentLevel,
+        this.lastResult.score,
+        this.lastResult.achievements
+      );
       return;
     }
 
@@ -246,10 +263,14 @@ export class LevelManager {
 
       ctx.font = '11px Consolas, "Courier New", monospace';
       ctx.fillStyle = this.config.palette.textPrimary;
+      const scoreLine =
+        this.status === 'won' && this.lastResult
+          ? `Score: ${this.lastResult.score} (${this.lastResult.rating}) | `
+          : '';
       const hint =
         this.status === 'won' && this.currentLevel < 4
-          ? `Press N for Level ${this.currentLevel + 1} | R to Restart`
-          : `Press R to restart Level ${this.currentLevel}`;
+          ? `${scoreLine}Press N for Level ${this.currentLevel + 1} | R to Restart`
+          : `${scoreLine}Press R to restart Level ${this.currentLevel}`;
       ctx.fillText(hint, width / 2, y + 54);
     }
     ctx.restore();
