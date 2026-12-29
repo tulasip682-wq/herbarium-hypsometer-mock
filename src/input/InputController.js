@@ -16,7 +16,8 @@ export class InputController {
     boilSystem = null,
     hazardSystem = null,
     onRestart = null,
-    onNextLevel = null
+    onNextLevel = null,
+    onSelectLevel = null
   ) {
     this.canvas = canvas;
     this.network = network;
@@ -25,6 +26,7 @@ export class InputController {
     this.hazardSystem = hazardSystem;
     this.onRestart = onRestart;
     this.onNextLevel = onNextLevel;
+    this.onSelectLevel = onSelectLevel;
 
     this._keysDown = new Set();
     this._draggingNodeId = null;
@@ -99,6 +101,10 @@ export class InputController {
     } else if (key === 'n' || key === 'N') {
       if (!this._keysDown.has(key)) {
         this.onNextLevel?.();
+      }
+    } else if (key === '1' || key === '2' || key === '3' || key === '4') {
+      if (!this._keysDown.has(key)) {
+        this.onSelectLevel?.(Number(key));
       }
     } else if (key === 'Escape') {
       this._draggingNodeId = null;

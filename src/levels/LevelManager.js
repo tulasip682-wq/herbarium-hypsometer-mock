@@ -1,6 +1,8 @@
+import { ProgressStore } from '../progression/ProgressStore.js';
+
 /**
- * Manages Level 1: The Conservatory Introduction, tracking tutorial objectives,
- * grace period before active spore-drift cycles, win/lose conditions, and restart.
+ * Manages Levels 1-4, tracking objectives, grace periods,
+ * win/lose conditions, sequential unlocking, and persistence.
  */
 export class LevelManager {
   /**
@@ -10,12 +12,22 @@ export class LevelManager {
    * @param {import('../hazards/SporeHazardSystem.js').SporeHazardSystem} hazardSystem
    * @param {import('../physics/CollisionSystem.js').CollisionSystem} collisionSystem
    */
-  constructor(config, network, boilSystem, hazardSystem, collisionSystem) {
+  constructor(
+    config,
+    network,
+    boilSystem,
+    hazardSystem,
+    collisionSystem,
+    progressStore = null
+  ) {
     this.config = config;
     this.network = network;
     this.boilSystem = boilSystem;
     this.hazardSystem = hazardSystem;
     this.collisionSystem = collisionSystem;
+    this.progress =
+      progressStore ??
+      new ProgressStore(config.progression.storageKey, config.progression.totalLevels);
 
     /** @type {1|2|3|4} */
     this.currentLevel = 1;
@@ -36,11 +48,16 @@ export class LevelManager {
 
   /**
    * @param {1|2|3|4} levelNumber
+   * @returns {boolean}
    */
   loadLevel(levelNumber) {
+    if (!this.progress.isUnlocked(levelNumber)) {
+      return false;
+    }
     this.currentLevel =
       levelNumber === 4 ? 4 : levelNumber === 3 ? 3 : levelNumber === 2 ? 2 : 1;
     this.restart();
+    return true;
   }
 
   advanceToNextLevel() {
@@ -146,6 +163,7 @@ export class LevelManager {
     if (alignedCount >= lvlCfg.requiredAlignments) {
       this.exitUnlocked = true;
       this.status = 'won';
+      this.progress.markCompleted(this.currentLevel);
       return;
     }
 
@@ -177,7 +195,25 @@ export class LevelManager {
 
     ctx.fillStyle = this.config.palette.textMuted;
     ctx.textAlign = 'right';
-    ctx.fillText('Arrows/WASD: Move | Space/B: Boil | R: Restart', width - 16, height - 16);
+    ctx.fillText('1-4: Select Level | Space/B: Boil | R: Restart', width - 16, height - 16);
+
+    // Compact level selector bar with locked/completed indicators
+    ctx.textAlign = 'left';
+    let lx = 16;
+    const ly = 60;
+    for (let lvl = 1; lvl <= this.config.progression.totalLevels; lvl += 1) {
+      const unlocked = this.progress.isUnlocked(lvl);
+      const completed = this.progress.isCompleted(lvl);
+      const isCurrent = lvl === this.currentLevel;
+      const tag = !unlocked ? `[${lvl}:L]` : completed ? `[${lvl}*]` : `[${lvl}]`;
+      ctx.fillStyle = isCurrent
+        ? this.config.boil.boilActiveColor
+        : unlocked
+          ? this.config.palette.textPrimary
+          : this.config.palette.textMuted;
+      ctx.fillText(tag, lx, ly);
+      lx += 42;
+    }
 
     if (this.status === 'won' || this.status === 'lost') {
       const boxW = 360;

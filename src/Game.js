@@ -40,7 +40,8 @@ export class Game {
       this.boilSystem,
       this.hazardSystem,
       () => this.levelManager.restart(),
-      () => this.levelManager.advanceToNextLevel()
+      () => this.levelManager.advanceToNextLevel(),
+      (lvl) => this.levelManager.loadLevel(lvl)
     );
     this.loop = new GameLoop({
       maxDeltaSeconds: config.loop.maxDeltaSeconds,
