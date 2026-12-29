@@ -85,7 +85,7 @@ export class Renderer {
     ctx.restore();
   }
 
-  render(stats, environment = null, network = null) {
+  render(stats, environment = null, network = null, boilSystem = null) {
     this.clear();
     if (environment) {
       environment.render(this.ctx, this.logicalWidth, this.logicalHeight);
@@ -95,5 +95,8 @@ export class Renderer {
     }
     this.drawGrid();
     this.drawHud(stats);
+    if (boilSystem) {
+      boilSystem.render(this.ctx, this.logicalWidth, this.logicalHeight);
+    }
   }
 }

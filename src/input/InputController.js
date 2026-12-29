@@ -6,11 +6,13 @@ export class InputController {
    * @param {HTMLCanvasElement} canvas
    * @param {import('../entities/HypsometerNetwork.js').HypsometerNetwork} network
    * @param {import('../config.js').CONFIG} config
+   * @param {import('../mechanics/BoilSystem.js').BoilSystem | null} [boilSystem=null]
    */
-  constructor(canvas, network, config) {
+  constructor(canvas, network, config, boilSystem = null) {
     this.canvas = canvas;
     this.network = network;
     this.config = config;
+    this.boilSystem = boilSystem;
 
     this._keysDown = new Set();
     this._draggingNodeId = null;
@@ -62,12 +64,15 @@ export class InputController {
       key === 'ArrowDown' ||
       key === 'ArrowLeft' ||
       key === 'ArrowRight' ||
-      key === 'Tab'
+      key === 'Tab' ||
+      key === ' '
     ) {
       event.preventDefault();
     }
 
-    if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
+    if (key === ' ' || key === 'b' || key === 'B') {
+      this.boilSystem?.startBoil();
+    } else if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
       if (!this._keysDown.has(key)) {
         this.network.selectAdjacentNode(-1);
       }
@@ -85,6 +90,9 @@ export class InputController {
 
   _onKeyUp(event) {
     this._keysDown.delete(event.key);
+    if (event.key === ' ' || event.key === 'b' || event.key === 'B') {
+      this.boilSystem?.stopBoil();
+    }
   }
 
   _onMouseDown(event) {
@@ -105,7 +113,14 @@ export class InputController {
     if (this._draggingNodeId) {
       const node = this.network.getNodeById(this._draggingNodeId);
       if (node) {
-        node.setTargetY(y + this._dragOffsetY);
+        const desiredY = y + this._dragOffsetY;
+        const delta = desiredY - node.targetY;
+        const scale = this.boilSystem
+          ? this.boilSystem.consumeForMovement(Math.abs(delta))
+          : 1;
+        if (scale > 0) {
+          node.setTargetY(node.targetY + delta * scale);
+        }
       }
       return;
     }
@@ -137,7 +152,12 @@ export class InputController {
     if (moveUp === moveDown) return;
 
     const direction = moveUp ? -1 : 1;
-    const deltaY = direction * this.config.controls.keyboardSpeed * dt;
-    this.network.moveSelectedBy(deltaY);
+    const rawDelta = direction * this.config.controls.keyboardSpeed * dt;
+    const scale = this.boilSystem
+      ? this.boilSystem.consumeForMovement(Math.abs(rawDelta))
+      : 1;
+    if (scale > 0) {
+      this.network.moveSelectedBy(rawDelta * scale);
+    }
   }
 }

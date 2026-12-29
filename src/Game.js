@@ -4,6 +4,7 @@ import { Renderer } from './engine/Renderer.js';
 import { ConservatoryEnvironment } from './environment/ConservatoryEnvironment.js';
 import { HypsometerNetwork } from './entities/HypsometerNetwork.js';
 import { InputController } from './input/InputController.js';
+import { BoilSystem } from './mechanics/BoilSystem.js';
 
 /**
  * Top-level game coordinator.
@@ -19,7 +20,8 @@ export class Game {
     this.renderer = new Renderer(canvas, config);
     this.environment = new ConservatoryEnvironment(config);
     this.network = new HypsometerNetwork(config);
-    this.input = new InputController(canvas, this.network, config);
+    this.boilSystem = new BoilSystem(config);
+    this.input = new InputController(canvas, this.network, config, this.boilSystem);
     this.loop = new GameLoop({
       maxDeltaSeconds: config.loop.maxDeltaSeconds,
       onUpdate: (dt) => this.update(dt),
@@ -46,6 +48,7 @@ export class Game {
    */
   update(dt) {
     this.input.update(dt);
+    this.boilSystem.update(dt);
     this.environment.update(dt);
     this.network.update(dt);
   }
@@ -55,6 +58,6 @@ export class Game {
    * @param {{ fps: number, elapsed: number }} stats
    */
   render(stats) {
-    this.renderer.render(stats, this.environment, this.network);
+    this.renderer.render(stats, this.environment, this.network, this.boilSystem);
   }
 }
