@@ -7,12 +7,14 @@ export class InputController {
    * @param {import('../entities/HypsometerNetwork.js').HypsometerNetwork} network
    * @param {import('../config.js').CONFIG} config
    * @param {import('../mechanics/BoilSystem.js').BoilSystem | null} [boilSystem=null]
+   * @param {import('../hazards/SporeHazardSystem.js').SporeHazardSystem | null} [hazardSystem=null]
    */
-  constructor(canvas, network, config, boilSystem = null) {
+  constructor(canvas, network, config, boilSystem = null, hazardSystem = null) {
     this.canvas = canvas;
     this.network = network;
     this.config = config;
     this.boilSystem = boilSystem;
+    this.hazardSystem = hazardSystem;
 
     this._keysDown = new Set();
     this._draggingNodeId = null;
@@ -115,11 +117,14 @@ export class InputController {
       if (node) {
         const desiredY = y + this._dragOffsetY;
         const delta = desiredY - node.targetY;
+        const interference = this.hazardSystem
+          ? this.hazardSystem.getInterferenceFactor(node.shaftIndex)
+          : 1;
         const scale = this.boilSystem
           ? this.boilSystem.consumeForMovement(Math.abs(delta))
           : 1;
         if (scale > 0) {
-          node.setTargetY(node.targetY + delta * scale);
+          node.setTargetY(node.targetY + delta * scale * interference);
         }
       }
       return;
@@ -153,11 +158,16 @@ export class InputController {
 
     const direction = moveUp ? -1 : 1;
     const rawDelta = direction * this.config.controls.keyboardSpeed * dt;
+    const selected = this.network.getSelectedNode();
+    const interference =
+      selected && this.hazardSystem
+        ? this.hazardSystem.getInterferenceFactor(selected.shaftIndex)
+        : 1;
     const scale = this.boilSystem
       ? this.boilSystem.consumeForMovement(Math.abs(rawDelta))
       : 1;
     if (scale > 0) {
-      this.network.moveSelectedBy(rawDelta * scale);
+      this.network.moveSelectedBy(rawDelta * scale * interference);
     }
   }
 }

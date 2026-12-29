@@ -85,10 +85,13 @@ export class Renderer {
     ctx.restore();
   }
 
-  render(stats, environment = null, network = null, boilSystem = null) {
+  render(stats, environment = null, network = null, boilSystem = null, hazardSystem = null) {
     this.clear();
     if (environment) {
       environment.render(this.ctx, this.logicalWidth, this.logicalHeight);
+    }
+    if (hazardSystem) {
+      hazardSystem.render(this.ctx, this.logicalWidth, this.logicalHeight);
     }
     if (network) {
       network.render(this.ctx);
