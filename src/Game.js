@@ -6,6 +6,7 @@ import { HypsometerNetwork } from './entities/HypsometerNetwork.js';
 import { InputController } from './input/InputController.js';
 import { BoilSystem } from './mechanics/BoilSystem.js';
 import { SporeHazardSystem } from './hazards/SporeHazardSystem.js';
+import { CollisionSystem } from './physics/CollisionSystem.js';
 
 /**
  * Top-level game coordinator.
@@ -23,6 +24,7 @@ export class Game {
     this.network = new HypsometerNetwork(config);
     this.boilSystem = new BoilSystem(config);
     this.hazardSystem = new SporeHazardSystem(config);
+    this.collisionSystem = new CollisionSystem(config);
     this.input = new InputController(
       canvas,
       this.network,
@@ -60,6 +62,7 @@ export class Game {
     this.hazardSystem.update(dt);
     this.environment.update(dt);
     this.network.update(dt);
+    this.collisionSystem.update(dt, this.network, this.hazardSystem);
   }
 
   /**
@@ -72,7 +75,8 @@ export class Game {
       this.environment,
       this.network,
       this.boilSystem,
-      this.hazardSystem
+      this.hazardSystem,
+      this.collisionSystem
     );
   }
 }

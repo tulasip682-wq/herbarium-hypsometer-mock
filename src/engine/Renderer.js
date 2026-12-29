@@ -85,7 +85,14 @@ export class Renderer {
     ctx.restore();
   }
 
-  render(stats, environment = null, network = null, boilSystem = null, hazardSystem = null) {
+  render(
+    stats,
+    environment = null,
+    network = null,
+    boilSystem = null,
+    hazardSystem = null,
+    collisionSystem = null
+  ) {
     this.clear();
     if (environment) {
       environment.render(this.ctx, this.logicalWidth, this.logicalHeight);
@@ -100,6 +107,9 @@ export class Renderer {
     this.drawHud(stats);
     if (boilSystem) {
       boilSystem.render(this.ctx, this.logicalWidth, this.logicalHeight);
+    }
+    if (collisionSystem) {
+      collisionSystem.render(this.ctx, this.logicalWidth, this.logicalHeight);
     }
   }
 }
